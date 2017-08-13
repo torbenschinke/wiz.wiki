@@ -7,7 +7,8 @@ The wiz container format starts with some magic bytes followed by a version flag
  4: 00 00 00 03 |   4 byte: the version flag*
  8: 77 69 7a 61 |   4 byte: the custom sub format identifier of a specific application, e.g. "wiza"
 12: 00...       |  20 byte: reserved and unused bytes
-32:             | 128 byte: the first stripe, followed by an arbitrary amount of subsequent stripes
+32: ...         | 128 byte: the first stripe, followed by an arbitrary amount of subsequent stripes
+(32+128)+...
 ```
 
 _*Some notes to the version flag: Actually this is the third generation of the wiz format. The first only existed on paper, the second was implemented largely based on the paper based specification but is proprietary. So this is the first which is open source._
