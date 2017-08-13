@@ -1,3 +1,3 @@
-Container
-Stripes
-Objects
+[Container]  
+[Stripes]  
+[Objects]  
