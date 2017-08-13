@@ -1,4 +1,4 @@
-The wiz container format starts with some magic bytes followed by a version flag, followed by some custom magic bytes. One of the main intentions of the wiz format is to provide a common storage format for applications which wants to save their data similar to a zip file (e.g. like powerpoint) but using the more advanced features of wiz. This helps to distinguish wiz containers of different applications easily.
+The wiz container format starts with some magic bytes followed by a version flag, followed by some custom magic bytes. One of the main intentions of the wiz format is to provide a common storage format for applications which wants to save their data similar to a zip file (e.g. like powerpoint using the zip format) but using the more advanced features of wiz. This helps to distinguish wiz containers of different applications easily.
 
 # Format
 
