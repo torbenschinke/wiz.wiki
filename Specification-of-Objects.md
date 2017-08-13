@@ -9,17 +9,41 @@ An object has at least a 3 byte overhead (type, compression when payload is up t
       2+size(uvarint): []byte |   n bytes: payload bytes, as defined above
 ```
 
-# Container Header
+# Header
 Marks a container and must be always the first node of a file and should not occur once again.
 ```
-     type identifier:       00 = the container marker
+     type identifier:       00 = the header marker
      compression algorithm: 00 = no compression, this object is not allowed to be compressed, so that magic detectors work properly
      length:                12 = fixed length, 12 bytes to follow (wizc + sub format + version)
 ```
 
 ## Payload format
 ```
-      0: 77 69 7a 63 |   4 byte: the ascii letters wizc
-      0: 77 69 7a 61 |   4 byte: the custom sub format identifier of a specific application, e.g. "wiza". Therefore a wiz container file is identified as [00 00 03 77 69 7a 63].
+      0: 77 69 7a 63 |   4 byte: the ascii letters wizc. Therefore a wiz container file is identified as [00 00 12 77 69 7a 63].
+      0: 77 69 7a 61 |   4 byte: the custom sub format identifier of a specific application, e.g. "wiza"
       4: 00 00 00 03 |   4 byte: the version flag* of the wiz repository. This indicates which objects and how they are defined. Objects may be changed in future revisions but should be extended in a backwards compatible manner. If such a thing is not possible (e.g. by adding new kinds of objects) the number increases.
 ```
+_*Some notes to the version flag: Actually this is the third generation of the wiz format. The first only existed on paper, the second was implemented largely based on the paper based specification but is proprietary. So this is the first which is open source._
+
+## Known sub format identifiers
+This is the list of all known publicly available sub format identifiers. 
+```
+wiza : the standard archive format of the command line tool
+wizb : the format of the backup tool
+```
+
+# Configuration
+The wiz repository (as defined by the file) may include different properties. These properties are important to open the repository properly, e.g. picking the correct hash algorithm. This object must always be the second after the header.
+
+```
+     type identifier:       01 = the configuration marker
+```
+
+## Payload format
+```
+      0: uint8 |   1 byte: the version of the configuration, current as specified by this document is 00
+      1: uint8 |   1 byte: used hash algorithm for merkle trees or similar structures (00 = SHA256)
+```
+
+# Boundary
+The writer is allowed to insert boundary objects at will. Readers can use this to find back a synchronization point to recover objects from damaged files. Objects are not necessarily aligned to physical sectors. For example, if the length of an object has been deflected, all following objects cannot be found trivially anymore. Using the boundary object allows a search algorithm to discard arbitrary bytes until it finds the next boundary. It is a tradeoff between wasting bytes for the boundary and setting the window for recovery (loosing undamaged objects).
