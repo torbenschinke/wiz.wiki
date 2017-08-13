@@ -51,6 +51,6 @@ The writer is allowed to insert boundary objects at will. Readers can use this t
 ```
      type identifier:       02 = the boundary marker
      compression algorithm: 00 = no compression, this object is not allowed to be compressed, so that detectors work properly
-     length:                28 = fixed length, 12 bytes to follow (wizc + sub format + version)
+     length:                28 = fixed length
      payload:               [2d 2d 77 69 7a 42 6f 75 6e 64 61 72 79 37 4d 41 34 59 57 78 6b 54 72 5a 75 30 67 57] (--wizBoundary7MA4YWxkTrZu0gW)
 ```
