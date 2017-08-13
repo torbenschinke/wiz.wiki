@@ -9,7 +9,7 @@ An object has at least a 3 byte overhead (type, compression when payload is up t
       2+size(uvarint): []byte |   n bytes: payload bytes, as defined above
 ```
 
-# Header
+# 00 - Header
 Marks a container and must be always the first node of a file and should not occur once again.
 ```
      type identifier:       00 = the header marker
@@ -32,7 +32,7 @@ wiza : the standard archive format of the command line tool
 wizb : the format of the backup tool
 ```
 
-# Configuration
+# 01 - Configuration
 The wiz repository (as defined by the file) may include different properties. These properties are important to open the repository properly, e.g. picking the correct hash algorithm. This object must always be the second after the header.
 
 ```
@@ -45,5 +45,12 @@ The wiz repository (as defined by the file) may include different properties. Th
       1: uint8 |   1 byte: used hash algorithm for merkle trees or similar structures (00 = SHA256)
 ```
 
-# Boundary
+# 02 - Boundary
 The writer is allowed to insert boundary objects at will. Readers can use this to find back a synchronization point to recover objects from damaged files. Objects are not necessarily aligned to physical sectors. For example, if the length of an object has been deflected, all following objects cannot be found trivially anymore. Using the boundary object allows a search algorithm to discard arbitrary bytes until it finds the next boundary. It is a tradeoff between wasting bytes for the boundary and setting the window for recovery (loosing undamaged objects).
+
+```
+     type identifier:       02 = the boundary marker
+     compression algorithm: 00 = no compression, this object is not allowed to be compressed, so that detectors work properly
+     length:                28 = fixed length, 12 bytes to follow (wizc + sub format + version)
+     payload:               [2d 2d 77 69 7a 42 6f 75 6e 64 61 72 79 37 4d 41 34 59 57 78 6b 54 72 5a 75 30 67 57] (--wizBoundary7MA4YWxkTrZu0gW)
+```
