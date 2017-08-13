@@ -46,7 +46,7 @@ The wiz repository (as defined by the file) may include different properties. Th
 ```
 
 # 02 - Boundary
-The writer is allowed to insert boundary objects at will. Readers can use this to find back a synchronization point to recover objects from damaged files. Objects are not necessarily aligned to physical sectors. For example, if the length of an object has been deflected, all following objects cannot be found trivially anymore. Using the boundary object allows a search algorithm to discard arbitrary bytes until it finds the next boundary. It is a tradeoff between wasting bytes for the boundary and setting the window for recovery (loosing undamaged objects).
+The writer is allowed to insert boundary objects at will. Readers can use this to find back a synchronization point to recover objects from damaged files. Objects are not necessarily aligned to physical sectors. For example, if the length of an object has been deflected, all following objects cannot be found trivially anymore. Using the boundary object allows a search algorithm to discard arbitrary bytes until it finds the next boundary. It is a tradeoff between wasting bytes for the boundary and setting the window for recovery which impacts loosing undamaged objects, because objects cannot be read backwards.
 
 ```
      type identifier:       02 = the boundary marker
