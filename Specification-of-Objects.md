@@ -105,4 +105,4 @@ Do we really need the type AND compression byte? Most nodes/objects never needs 
 
 Is it a node or an object?  
 
-64 bit Pointer structure? signed bit is set => a pointer referring to a different file => 4 byte addressing a file + 4 byte addressing the offset => enough files but offset limited to max 4GiB. Sounds feasible.
+64 bit Pointer structure? signed bit is set => a pointer referring to a different file => 4 byte addressing a file + 4 byte addressing the offset => enough files but offset limited to max 4GiB. Sounds feasible. Have everything in a single file allows 63bit offsets and addresses up to 8 PiB. Using the extra files addressing 16 EiB would be possible. Does not look like we need 128bit pointers in the next few years.
