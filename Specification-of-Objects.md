@@ -1,7 +1,7 @@
 Basically wiz is an object store, which represent all available wiz primitives to store it's things. Objects should be kept so small, that the executing environment can process objects data in memory entirely (take also compression into account, aka zip bombs), however it is up to the writer to decide which is best.
 
 # Object
-An object has at least a 3 byte overhead (type, compression when payload is up to 127 byte of data) which increases dynamically as the payload size increases. Overhead also depends on the used compression algorithm.
+An object has at least a 3 byte overhead (type, compression with 0 byte payload) which increases dynamically as the payload size increases. Overhead also depends on the used compression algorithm.
 ```
       0: uint8                |   1 byte: the type identifier of the object
       1: uint8                |   1 byte: compression algorithm of the object
@@ -10,7 +10,7 @@ An object has at least a 3 byte overhead (type, compression when payload is up t
 ```
 
 # 0x00 - Header
-Marks a container and must be always the first node of a file and should not occur once again.
+Marks a container and must be always the first node of a file and should not occur once again. If it does, it is not allowed to be contradictory.
 ```
      type identifier:       00 = the header marker
      compression algorithm: 00 = no compression, this object is not allowed to be compressed, so that magic detectors work properly
@@ -54,3 +54,29 @@ The writer is allowed to insert boundary objects at will. Readers can use this t
      length:                28 = fixed length
      payload:               [2d 2d 77 69 7a 42 6f 75 6e 64 61 72 79 37 4d 41 34 59 57 78 6b 54 72 5a 75 30 67 57] (--wizBoundary7MA4YWxkTrZu0gW)
 ```
+
+#0x03 - Free
+Marks a free area. This may have been inserted after a delete operation or for padding purposes.
+```
+     type identifier:       03 = the free marker
+     compression algorithm: 00 = no compression, this object is not allowed to be compressed, as it does not make sense.
+```
+
+#0x04 - Reverse
+Objects cannot be read backwards, because their header comes before data which is unspecified. Reading backwards is mostly not required at all, however due to the append only approach, the last written nodes are usually very interesting as an entry point.
+```
+     type identifier:       04 = the reverse marker
+     compression algorithm: 00 = no compression, this object is not allowed to be compressed, which would be inefficient.
+     length:                4 = fixed length
+```
+
+## Payload format
+```
+      0: uint32 |   4 byte: the length of the preceding node, including overhead.
+```
+To read backwards, you have to read the last 3+4 bytes first. It must be of the form [04 00 04 * * * *]. Then seek back length bytes to read previous node as always.
+
+# TBD
+
+Index node: z.b. am dateianfang um remote nicht alles laden zu müssen z.b. für Backup Tool. Kann aber auch als Footer benutzt werden 
+Tree, H-Tree, B-Tree, Merkle-Tree, AES-Key
