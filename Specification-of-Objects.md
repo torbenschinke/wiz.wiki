@@ -74,7 +74,7 @@ Objects cannot be read backwards, because their header comes before data which i
 ```
       0: uint32 |   4 byte: the length of the preceding node, including overhead.
 ```
-To read backwards, you have to read the last 3+4 bytes first. It must be of the form [04 00 04 * * * *]. Then seek back length bytes to read previous node as always.
+To read backwards, you have to read the last 3+4 bytes first. It must be of the form [04 00 04 * * * *]. Then seek back length + 7 bytes to read previous node as always.
 
 # TBD
 
