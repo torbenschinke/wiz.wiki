@@ -76,7 +76,31 @@ Objects cannot be read backwards, because their header comes before data which i
 ```
 To read backwards, you have to read the last 3+4 bytes first. It must be of the form [04 00 04 * * * *]. Then seek back length + 7 bytes to read previous node as always.
 
+# 0x05 - Blob
+A blob node just contains payload bytes and has not a specific structure.
+```
+     type identifier:       05 = the blob marker
+```
+
+# 0x06 - Stream
+A stream node defines a list of 64 bit node pointers referring to either other stream nodes or blob nodes. Evaluation needs to be recursive on stream nodes to grab all blob nodes in the required order. This allows the writer to create trees of blobs so that small changes within a large file and reusing large parts of the unchanged file becomes possible. The original wiz defined this as an entire merkle tree, which is unneeded at all, because integrity was ensured only at the commit and tree level anyway. The only downside is that a blob node cannot be verified from it's own definition, which is not a bad thing because we can hold this information in the hash tree lookup once and avoid the additional redundancy.
+
+```
+     type identifier:       06 = the stream marker
+```
+
+## Payload format
+```
+      0: uint32   |   2 byte: the amount of 64bit node pointers
+      8: []uint64 |   amount * 8 byte node pointers
+```
+
 # TBD
 
 Index node: z.b. am dateianfang um remote nicht alles laden zu müssen z.b. für Backup Tool. Kann aber auch als Footer benutzt werden 
 Tree, H-Tree, B-Tree, Merkle-Tree, AES-Key
+
+# Design questions
+Do we really need the type AND compression byte? Most nodes/objects never needs a compression. We could simply enumerate data nodes with each compression type (e.g. x = data + none, y = data + gzip, z = data + lzma ...
+
+Is it a node or an object?
