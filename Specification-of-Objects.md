@@ -55,14 +55,14 @@ The writer is allowed to insert boundary objects at will. Readers can use this t
      payload:               [2d 2d 77 69 7a 42 6f 75 6e 64 61 72 79 37 4d 41 34 59 57 78 6b 54 72 5a 75 30 67 57] (--wizBoundary7MA4YWxkTrZu0gW)
 ```
 
-#0x03 - Free
+# 0x03 - Free
 Marks a free area. This may have been inserted after a delete operation or for padding purposes.
 ```
      type identifier:       03 = the free marker
      compression algorithm: 00 = no compression, this object is not allowed to be compressed, as it does not make sense.
 ```
 
-#0x04 - Reverse
+# 0x04 - Reverse
 Objects cannot be read backwards, because their header comes before data which is unspecified. Reading backwards is mostly not required at all, however due to the append only approach, the last written nodes are usually very interesting as an entry point.
 ```
      type identifier:       04 = the reverse marker
