@@ -103,4 +103,6 @@ Tree, H-Tree, B-Tree, Merkle-Tree, AES-Key
 # Design questions
 Do we really need the type AND compression byte? Most nodes/objects never needs a compression. We could simply enumerate data nodes with each compression type (e.g. x = data + none, y = data + gzip, z = data + lzma ...
 
-Is it a node or an object?
+Is it a node or an object?  
+
+64 bit Pointer structure? signed bit is set => a pointer referring to a different file => 4 byte addressing a file + 4 byte addressing the offset => enough files but offset limited to max 4GiB. Sounds feasible.
