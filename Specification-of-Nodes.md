@@ -93,10 +93,17 @@ A blob node just contains payload bytes and has not a specific structure.
        name                value        length         type
 ---------------------|---------------|-----------|----------------
      node type             0x05         1 byte      byte  
+    compression             *           1 byte      byte
  data bytes following       *          1-10 byte    varuint
      data bytes             *           * byte      []byte
 ```
 
+The defined compressions are as follows:
+
+```
+NONE : 0x00
+GZIP : 0x01
+```
 
 # Stream node
 A stream node defines a list of 64 bit node pointers referring to either other stream nodes or blob nodes. Evaluation needs to be recursive on stream nodes to grab all blob nodes in the required order. Blob references must be in leaves. This allows the writer to create trees of blobs so that small changes within a large file and reusing large parts of the unchanged file becomes possible. The original wiz defined this as an entire merkle tree, which is unneeded at all, because integrity was ensured only at the commit and tree level anyway. The only downside is that a blob node cannot be verified from it's own definition, which is not a bad thing because we can hold this information in the hash tree lookup once and avoid the additional redundancy.
