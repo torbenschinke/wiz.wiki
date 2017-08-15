@@ -25,7 +25,7 @@ wiza : the standard archive format of the command line tool
 wizb : the format of the backup tool
 ```
 
-# Configuration Node
+# Configuration node
 The wiz repository (as defined by the file) may include different properties. These properties are important to open the repository properly, e.g. picking the correct hash algorithm. This node must always be the second after the header.
 
 ```
@@ -43,25 +43,37 @@ SHA256 : 0x00
 ```
 
 
-# 0x02 - Boundary
-The writer is allowed to insert boundary objects at will. Readers can use this to find back a synchronization point to recover objects from damaged files. Objects are not necessarily aligned to physical sectors. For example, if the length of an object has been deflected, all following objects cannot be found trivially anymore. Using the boundary object allows a search algorithm to discard arbitrary bytes until it finds the next boundary. It is a tradeoff between wasting bytes for the boundary and setting the window for recovery which impacts loosing undamaged objects, because objects cannot be read backwards.
+# Boundary node
+The writer is allowed to insert boundary nodes at will. Readers can use this to find back a synchronization point to recover nodes from damaged files. Nodes are not necessarily aligned to physical sectors. For example, if the length of a node has been deflected, all following nodes cannot be found trivially anymore. Using the boundary node allows a search algorithm to discard arbitrary bytes until it finds the next boundary. It is a tradeoff between wasting bytes for the boundary and setting the window for recovery which impacts loosing undamaged objects, because nodes cannot be read backwards (see also the Reverse node).
 
 ```
-     type identifier:       02 = the boundary marker
-     compression algorithm: 00 = no compression, this object is not allowed to be compressed, so that detectors work properly
-     length:                28 = fixed length
-     payload:               [2d 2d 77 69 7a 42 6f 75 6e 64 61 72 79 37 4d 41 34 59 57 78 6b 54 72 5a 75 30 67 57] (--wizBoundary7MA4YWxkTrZu0gW)
+       name                value        length         type
+---------------------|---------------|-----------|----------------
+     node type             0x02         1 byte      byte  
+     hash algorithm     the boundary    1 byte      [31]byte
+
 ```
 
-# 0x03 - Free
+The boundary is defined as follows and is not intended to be changed. A scanner must be robust enough to detect random or attacking fake boundaries:
+```
+--wizBoundary7MA4YWxkTrZu0gW0gW = 
+[2d 2d 77 69 7a 42 6f 75 6e 64 61 72 79 37 4d 41 34 59 57 78 6b 54 72 5a 75 30 67 57 30 67 57]
+```
+
+# Free node
 Marks a free area. This may have been inserted after a delete operation or for padding purposes.
+
 ```
-     type identifier:       03 = the free marker
-     compression algorithm: 00 = no compression, this object is not allowed to be compressed, as it does not make sense.
+       name                value        length         type
+---------------------|---------------|-----------|----------------
+     node type             0x03         1 byte      byte  
+ free bytes following       *          1-10 byte    varuint
+
 ```
 
-# 0x04 - Reverse
-Objects cannot be read backwards, because their header comes before data which is unspecified. Reading backwards is mostly not required at all, however due to the append only approach, the last written nodes are usually very interesting as an entry point.
+
+# Reverse node
+Nodes cannot be read backwards, because their header comes before data which is unspecified. Reading backwards is mostly not required at all, however due to the append only approach, the last written nodes are usually very interesting as an entry point.
 ```
      type identifier:       04 = the reverse marker
      compression algorithm: 00 = no compression, this object is not allowed to be compressed, which would be inefficient.
