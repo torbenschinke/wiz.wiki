@@ -1,7 +1,7 @@
 Basically wiz is just a specification of different nodes. In general a node should be kept so small, that the executing environment can process nodes in memory entirely (take also compression into account, especially after decompression), however it is up to the writer to decide which is best in the intended use case.
 
 # Nodes in general
-A node always starts with a byte identifier and is usually followed by a varuint so that it has usually a 2 byte overhead (the type and the length referring to 0-127 byte payload) which increases dynamically as the payload size increases. Overhead also depends on the used compression algorithm, if a node supports that at all. The payload of a node should not exceed something reasonable, e.g. ZFS uses 128KiB but you may even go into the range of MiB to increase efficiency.
+A node always starts with a byte identifier and is usually followed by a varuint so that it has usually a 2 byte overhead (the type and the length referring to 0-127 byte payload) which increases dynamically as the payload size increases. Overhead also depends on the used compression algorithm, if a node supports that at all. The payload of a node should not exceed something reasonable, e.g. ZFS uses 128KiB but you may even go into the range of MiB to increase efficiency. The UTF8 type is always prefixed with a varuint length to increase efficiency for short strings but allowing also more than the typical 64k bytes.
 
 
 # Header node
@@ -67,8 +67,8 @@ Marks a free area. This may have been inserted after a delete operation or for p
        name                value        length         type
 ---------------------|---------------|-----------|----------------
      node type             0x03         1 byte      byte  
- free bytes following       *          1-10 byte    varuint
-     free bytes             *           * byte      []byte
+    # free bytes            *          1-10 byte    varuint
+     free bytes             *           # byte      []byte
 ```
 
 
@@ -94,8 +94,8 @@ A blob node just contains payload bytes and has not a specific structure.
 ---------------------|---------------|-----------|----------------
      node type             0x05         1 byte      byte  
     compression             *           1 byte      byte
- data bytes following       *          1-10 byte    varuint
-     data bytes             *           * byte      []byte
+   # data bytes             *          1-10 byte    varuint
+    data bytes              *           # bytes     []byte
 ```
 
 The defined compressions are as follows:
@@ -116,7 +116,20 @@ A stream node defines a list of 64 bit node pointers referring to either other s
  64bit pointer bytes        *          # * 8 byte   []int64
 ```
 
+# Commit node
+A commit incorporates a bunch of parent commits, a list of named trees, a message and a unix timestamp.
 
+```
+       name                value        length         type
+---------------------|---------------|-----------|----------------
+     node type             0x07         1 byte      byte  
+     timestamp              *           8 byte      int64
+      message               *           * byte      UTF8
+   # of parents             *           2 byte      uint16
+      hashes                *          # * 32byte   [][32]byte
+   # of trees               *           2 byte      uint16
+      hashes                *          # * 32byte   [][32]byte
+```
 
 # TBD
 
