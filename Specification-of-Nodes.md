@@ -79,10 +79,10 @@ Nodes cannot be read backwards, because their header comes before data which is 
        name                value        length         type
 ---------------------|---------------|-----------|----------------
      node type             0x04         1 byte      byte  
-   offset bytes             *           4 byte      uint32
+    offset bytes            *           4 byte      uint32
 ```
 
-To read backwards, you have to read the last 1 + 4 bytes first. It must be of the form [0x04 * * * *]. Then seek back length + 5 bytes to start reading the previous node as always, starting at the node type identifier.
+To read backwards, you have to read the last 1 + 4 bytes first. It must be of the form [0x04 * * * *]. Then seek back offset bytes + 5 bytes to start reading the previous node as always, starting at the node type identifier.
 
 
 
