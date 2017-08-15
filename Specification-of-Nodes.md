@@ -68,42 +68,48 @@ Marks a free area. This may have been inserted after a delete operation or for p
 ---------------------|---------------|-----------|----------------
      node type             0x03         1 byte      byte  
  free bytes following       *          1-10 byte    varuint
-
+     free bytes             *           * byte      []byte
 ```
 
 
 # Reverse node
 Nodes cannot be read backwards, because their header comes before data which is unspecified. Reading backwards is mostly not required at all, however due to the append only approach, the last written nodes are usually very interesting as an entry point.
+
 ```
-     type identifier:       04 = the reverse marker
-     compression algorithm: 00 = no compression, this object is not allowed to be compressed, which would be inefficient.
-     length:                4 = fixed length
+       name                value        length         type
+---------------------|---------------|-----------|----------------
+     node type             0x04         1 byte      byte  
+   offset bytes             *           4 byte      uint32
 ```
 
-## Payload format
-```
-      0: uint32 |   4 byte: the length of the preceding node, including overhead.
-```
-To read backwards, you have to read the last 3+4 bytes first. It must be of the form [04 00 04 * * * *]. Then seek back length + 7 bytes to read previous node as always.
+To read backwards, you have to read the last 1 + 4 bytes first. It must be of the form [0x04 * * * *]. Then seek back length + 5 bytes to start reading the previous node as always, starting at the node type identifier.
 
-# 0x05 - Blob
+
+
+# Blob node
 A blob node just contains payload bytes and has not a specific structure.
+
 ```
-     type identifier:       05 = the blob marker
+       name                value        length         type
+---------------------|---------------|-----------|----------------
+     node type             0x05         1 byte      byte  
+ data bytes following       *          1-10 byte    varuint
+     data bytes             *           * byte      []byte
 ```
 
-# 0x06 - Stream
+
+# Stream node
 A stream node defines a list of 64 bit node pointers referring to either other stream nodes or blob nodes. Evaluation needs to be recursive on stream nodes to grab all blob nodes in the required order. This allows the writer to create trees of blobs so that small changes within a large file and reusing large parts of the unchanged file becomes possible. The original wiz defined this as an entire merkle tree, which is unneeded at all, because integrity was ensured only at the commit and tree level anyway. The only downside is that a blob node cannot be verified from it's own definition, which is not a bad thing because we can hold this information in the hash tree lookup once and avoid the additional redundancy.
 
 ```
-     type identifier:       06 = the stream marker
+       name                value        length         type
+---------------------|---------------|-----------|----------------
+     node type             0x06         1 byte      byte  
+   # of pointers            *          1-10 byte    varuint
+ 64bit pointer bytes        *          # * 8 byte   []int64
 ```
 
-## Payload format
-```
-      0: uint32   |   2 byte: the amount of 64bit node pointers
-      8: []uint64 |   amount * 8 byte node pointers
-```
+
 
 # TBD
 
