@@ -105,8 +105,8 @@ NONE : 0x00
 GZIP : 0x01
 ```
 
-# Stream node
-A stream node defines a list of 64 bit node pointers referring to either other stream nodes or blob nodes. Evaluation needs to be recursive on stream nodes to grab all blob nodes in the required order. Blob references must be in leaves. This allows the writer to create trees of blobs so that small changes within a large file and reusing large parts of the unchanged file becomes possible. The original wiz defined this as an entire merkle tree, which is unneeded at all, because integrity was ensured only at the commit and tree level anyway. The only downside is that a blob node cannot be verified from it's own definition, which is not a bad thing because we can hold this information in the hash tree lookup once and avoid the additional redundancy.
+# Data node
+A data node defines a list of 64 bit node pointers referring to either other data nodes or blob nodes. Evaluation needs to be recursive on data nodes to grab all blob nodes in the required order. Blob references must be in leaves. This allows the writer to create trees of blobs so that small changes within a large file and reusing large parts of the unchanged file becomes possible. The original wiz defined this only as an entire merkle tree, which may be unneeded at all, because integrity was ensured only at the commit and tree level anyway. If there is the requirement of a hash tree for data, use the merkle data node (0x07).
 
 ```
        name                value        length         type
@@ -116,8 +116,8 @@ A stream node defines a list of 64 bit node pointers referring to either other s
  64bit pointer bytes        *          # * 8 byte   []int64
 ```
 
-# Merkle stream node
-It is like the simple stream node (0x06) but referring to hashes instead of pointers. Data is also referenced in leaves.
+# Merkle data node
+It is like the simple data node (0x06) but referring to hashes instead of pointers. Blobs are also referenced in leaves. This can be used as an alternative to the stream node. You need to balance the additional 24 byte overhead per entry against the advantages of a hash tree.
 
 ```
        name                value        length         type
@@ -125,6 +125,18 @@ It is like the simple stream node (0x06) but referring to hashes instead of poin
      node type             0x07         1 byte      byte  
    # of hashes              *          1-10 byte    varuint
       hashes                *         # * 32 byte   [][32]byte
+```
+
+# Stream node
+When storing an actual stream of data, it's content is always represented by a root data node (0x06 or 0x07). The root node is referenced from the stream node which puts some more information on it like the actual size or the entire stream hash, which is stable, independent of the distribution of blobs (which is not possible in a hash tree) which comes into play for dynamic chunking. The stream hash is also calculated using a prefix and a postfix to avoid collision attacks.
+
+```
+       name                value        length         type
+---------------------|---------------|-----------|----------------
+     node type             0x08         1 byte      byte  
+   stream length            *          1-10 byte    varuint
+    stream hash             *           32 byte     [32]byte
+      offset                *           8 byte      int64
 ```
 
 # Commit node
@@ -135,7 +147,7 @@ Note that depending on the chosen data and stream nodes are not hashed directly 
 ```
        name                value        length         type
 ---------------------|---------------|-----------|----------------
-     node type             0x07         1 byte      byte  
+     node type             0x09         1 byte      byte  
      timestamp              *           8 byte      int64
       message               *           * byte      UTF8
    # of parents             *           2 byte      uint16
