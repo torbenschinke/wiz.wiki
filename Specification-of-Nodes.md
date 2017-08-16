@@ -156,6 +156,20 @@ Note that depending on the chosen data and stream nodes are not hashed directly 
    (name | hash)            *           # * byte    [](UTF8|[32]byte)
 ```
 
+# MH-Tree structure
+The MH-Tree is a very simple modified version of the ext2/3 H(ash)-Tree idea for maintaining millions of entries in a directory quite efficiently without the hassle of a b-tree implementation. It distributes the entries within a directory node over a fixed depth.
+
+# Directory node
+
+
+# Hash-Tree node
+* 32 bit hash of the filename
+* 1 byte: 256 branches, each pointing to a Key-Tree node
+* if 1 level reaches limit, a rebalancing is needed -> nothing we want -> can we insert also the nested level?
+
+# Key-Tree node
+* the actual variable length key (==name) of a directory entry
+
 # TBD
 
 Index node: z.b. am dateianfang um remote nicht alles laden zu müssen z.b. für Backup Tool. Kann aber auch als Footer benutzt werden 
