@@ -128,8 +128,7 @@ A commit incorporates a bunch of parent commits, a list of named trees, a messag
    # of parents             *           2 byte      uint16
       hashes                *          # * 32byte   [][32]byte
    # of trees               *           2 byte      uint16
-      names                 *           # * byte    []UTF8
-      hashes                *          # * 32byte   [][32]byte
+   (name | hash)            *           # * byte    [](UTF8|[32]byte)
 ```
 
 # TBD
