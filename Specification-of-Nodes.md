@@ -116,8 +116,21 @@ A stream node defines a list of 64 bit node pointers referring to either other s
  64bit pointer bytes        *          # * 8 byte   []int64
 ```
 
+# Merkle stream node
+It is like the simple stream node (0x06) but referring to hashes instead of pointers. Data is also referenced in leaves.
+
+```
+       name                value        length         type
+---------------------|---------------|-----------|----------------
+     node type             0x07         1 byte      byte  
+   # of hashes              *          1-10 byte    varuint
+      hashes                *         # * 32 byte   [][32]byte
+```
+
 # Commit node
-A commit incorporates a bunch of parent commits, a list of named trees, a message and a unix timestamp. The most important thing is that it does never contain pointers but the hashed values of the trees and parents. When calculating the hash of a node it should be always prefixed (e.g. type) and postfixed (e.g. length) as it is done by e.g. git and recommended by the Sakura hash tree mode to create a strong hash tree and to form a merkle tree. Note that the actual data and stream nodes are not hashed directly and therefore are not part of the merkle tree. This is an explicit design decision to give writers the freedom to distribute data nodes at will to e.g. improve copy-on-write efficiency or e.g. remote delta updates by desired redundancy in different pack files.
+A commit incorporates a bunch of parent commits, a list of named trees, a message and a unix timestamp. The most important thing is that it does never contain pointers but the hashed values of the trees and parents. When calculating the hash of a node it should be always prefixed (e.g. type) and postfixed (e.g. length) as it is done by e.g. git and recommended by the Sakura hash tree mode to create a strong hash tree and to form a merkle tree. 
+
+Note that depending on the chosen data and stream nodes are not hashed directly and therefore are not part of the merkle tree. This is an explicit design decision to give writers the freedom to distribute data nodes at will to e.g. improve copy-on-write efficiency or e.g. remote delta updates by desired redundancy in different pack files.
 
 ```
        name                value        length         type
