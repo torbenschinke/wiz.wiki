@@ -87,7 +87,8 @@ To read backwards, you have to read the last 1 + 4 bytes first. It must be of th
 
 
 # Blob node
-A blob node just contains payload bytes and has not a specific structure. sum = hash(0x05, data-bytes, length(bytes))
+A blob node just contains payload bytes and has not a specific structure. 
+
 
 ```
        name                value        length         type
@@ -97,6 +98,7 @@ A blob node just contains payload bytes and has not a specific structure. sum = 
    # data bytes             *          1-10 byte    varuint
     data bytes              *           # bytes     []byte
 ```
+**adress = hash(0x05, uncompressed(data-bytes), length(uncompressed(bytes))**
 
 The defined compressions are as follows:
 
@@ -106,7 +108,7 @@ GZIP : 0x01
 ```
 
 # Data node
-A data node defines a list of 64 bit node pointers referring to either other data nodes or blob nodes. Evaluation needs to be recursive on data nodes to grab all blob nodes in the required order. Blob references must be in leaves. This allows the writer to create trees of blobs so that small changes within a large file and reusing large parts of the unchanged file becomes possible. The original wiz defined this only as an entire merkle tree, which may be unneeded at all, because integrity was ensured only at the commit and tree level anyway. If there is the requirement of a hash tree for data, use the merkle data node (0x07). sum = hash(0x06, pointers..., length(pointers))
+A data node defines a list of 64 bit node pointers referring to either other data nodes or blob nodes. Evaluation needs to be recursive on data nodes to grab all blob nodes in the required order. Blob references must be in leaves. This allows the writer to create trees of blobs so that small changes within a large file and reusing large parts of the unchanged file becomes possible. The original wiz defined this only as an entire merkle tree, which may be unneeded at all, because integrity was ensured only at the commit and tree level anyway. If there is the requirement of a hash tree for data, use the merkle data node (0x07). 
 
 ```
        name                value        length         type
@@ -115,9 +117,10 @@ A data node defines a list of 64 bit node pointers referring to either other dat
    # of pointers            *          1-10 byte    varuint
  64bit pointer bytes        *          # * 8 byte   []int64
 ```
+**address = hash(0x06, #pointers, pointers...)**
 
 # Merkle data node
-It is like the simple data node (0x06) but referring to hashes instead of pointers. Blobs are also referenced in leaves. This can be used as an alternative to the stream node. You need to balance the additional 24 byte overhead per entry against the advantages of a hash tree. sum = hash(0x07, hashes..., length(hashes))
+It is like the simple data node (0x06) but referring to hashes instead of pointers. Blobs are also referenced in leaves. This can be used as an alternative to the stream node. You need to balance the additional 24 byte overhead per entry against the advantages of a hash tree. 
 
 ```
        name                value        length         type
@@ -126,9 +129,10 @@ It is like the simple data node (0x06) but referring to hashes instead of pointe
    # of hashes              *          1-10 byte    varuint
       hashes                *         # * 32 byte   [][32]byte
 ```
+**address = hash(0x07,#hashes, hashes...)**
 
 # Stream node
-When storing an actual stream of data, it's content is always represented by a root data node (0x06 or 0x07). The root node is referenced from the stream node which puts some more information on it like the actual size or the entire stream hash, which is stable, independent of the distribution of blobs (which is not possible in a hash tree) which comes into play for dynamic chunking. The stream hash is also calculated using a prefix and a postfix to avoid collision attacks. sum = hash(0x08, data-bytes, length(bytes))
+When storing an actual stream of data, it's content is always represented by a root data node (0x06 or 0x07). The root node is referenced from the stream node which puts some more information on it like the actual size or the entire stream hash, which is stable, independent of the distribution of blobs (which is not possible in a hash tree) which comes into play for dynamic chunking. The stream hash is also calculated using a prefix and a postfix to avoid collision attacks. 
 
 ```
        name                value        length         type
@@ -138,11 +142,12 @@ When storing an actual stream of data, it's content is always represented by a r
     stream hash             *           32 byte     [32]byte
       offset                *           8 byte      int64
 ```
+**address = hash(0x08, length, hash)**
 
 # Commit node
 A commit incorporates a bunch of parent commits, a list of named trees, a message and a unix timestamp. The most important thing is that it does never contain pointers but the hashed values of the trees and parents. When calculating the hash of a node it should be always prefixed (e.g. type) and postfixed (e.g. length) as it is done by e.g. git and recommended by the Sakura hash tree mode to create a strong hash tree and to form a merkle tree. 
 
-Note that depending on the chosen data and stream nodes are not hashed directly and therefore are not part of the merkle tree. This is an explicit design decision to give writers the freedom to distribute data nodes at will to e.g. improve copy-on-write efficiency or e.g. remote delta updates by desired redundancy in different pack files. sum = hash(0x09, timestamp, message,#parents, hashes, #trees, name|hashes...)
+Note that depending on the chosen data and stream nodes are not hashed directly and therefore are not part of the merkle tree. This is an explicit design decision to give writers the freedom to distribute data nodes at will to e.g. improve copy-on-write efficiency or e.g. remote delta updates by desired redundancy in different pack files. 
 
 ```
        name                value        length         type
@@ -155,7 +160,7 @@ Note that depending on the chosen data and stream nodes are not hashed directly 
    # of trees               *           2 byte      uint16
    (name | hash)            *           # * byte    [](UTF8|[32]byte)
 ```
-
+**address = hash(0x09, timestamp, message, #parents, hashes, #trees, name|hashes...)**
 
 
 # TBD
