@@ -162,11 +162,21 @@ Note that depending on the chosen data and stream nodes are not hashed directly 
 ```
 **address = hash(0x09, timestamp, message, #parents, hashes, #trees, name|hashes...)**
 
-#Directory Node
-A directory node is a structured way of representing a logical (user defined) hierarchy. However as this may degenerate easily (e.g. thousands of entries per directory), the internal structure is also a tree structure.
+# Directory Node
+A directory node is a structured way of representing a logical (user defined) hierarchy. However as this may degenerate easily (e.g. thousands of entries per directory), the internal structure can be also an overflow node structure.
 
+```
+       name                value        length         type
+---------------------|---------------|-----------|----------------
+     node type             0x0?         1 byte      byte  
+    children hash           *           32 byte     [32]byte
+     # children             *           1-10byte    uvarint
+      pointers              *          # * 8byte    []int64
 
-#Tree Node
+```
+children hash = hash(sort(key))
+
+# Overflow Node
 A tree node contains lookup keys which refer to either stream data or to other tree nodes.
 
 # TBD
