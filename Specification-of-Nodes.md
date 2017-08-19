@@ -87,7 +87,7 @@ To read backwards, you have to read the last 1 + 4 bytes first. It must be of th
 
 
 # Blob node
-A blob node just contains payload bytes and has not a specific structure.
+A blob node just contains payload bytes and has not a specific structure. sum = hash(0x05, data-bytes, length(bytes))
 
 ```
        name                value        length         type
@@ -106,7 +106,7 @@ GZIP : 0x01
 ```
 
 # Data node
-A data node defines a list of 64 bit node pointers referring to either other data nodes or blob nodes. Evaluation needs to be recursive on data nodes to grab all blob nodes in the required order. Blob references must be in leaves. This allows the writer to create trees of blobs so that small changes within a large file and reusing large parts of the unchanged file becomes possible. The original wiz defined this only as an entire merkle tree, which may be unneeded at all, because integrity was ensured only at the commit and tree level anyway. If there is the requirement of a hash tree for data, use the merkle data node (0x07).
+A data node defines a list of 64 bit node pointers referring to either other data nodes or blob nodes. Evaluation needs to be recursive on data nodes to grab all blob nodes in the required order. Blob references must be in leaves. This allows the writer to create trees of blobs so that small changes within a large file and reusing large parts of the unchanged file becomes possible. The original wiz defined this only as an entire merkle tree, which may be unneeded at all, because integrity was ensured only at the commit and tree level anyway. If there is the requirement of a hash tree for data, use the merkle data node (0x07). sum = hash(0x06, pointers..., length(pointers))
 
 ```
        name                value        length         type
@@ -117,7 +117,7 @@ A data node defines a list of 64 bit node pointers referring to either other dat
 ```
 
 # Merkle data node
-It is like the simple data node (0x06) but referring to hashes instead of pointers. Blobs are also referenced in leaves. This can be used as an alternative to the stream node. You need to balance the additional 24 byte overhead per entry against the advantages of a hash tree.
+It is like the simple data node (0x06) but referring to hashes instead of pointers. Blobs are also referenced in leaves. This can be used as an alternative to the stream node. You need to balance the additional 24 byte overhead per entry against the advantages of a hash tree. sum = hash(0x07, hashes..., length(hashes))
 
 ```
        name                value        length         type
@@ -128,7 +128,7 @@ It is like the simple data node (0x06) but referring to hashes instead of pointe
 ```
 
 # Stream node
-When storing an actual stream of data, it's content is always represented by a root data node (0x06 or 0x07). The root node is referenced from the stream node which puts some more information on it like the actual size or the entire stream hash, which is stable, independent of the distribution of blobs (which is not possible in a hash tree) which comes into play for dynamic chunking. The stream hash is also calculated using a prefix and a postfix to avoid collision attacks.
+When storing an actual stream of data, it's content is always represented by a root data node (0x06 or 0x07). The root node is referenced from the stream node which puts some more information on it like the actual size or the entire stream hash, which is stable, independent of the distribution of blobs (which is not possible in a hash tree) which comes into play for dynamic chunking. The stream hash is also calculated using a prefix and a postfix to avoid collision attacks. sum = hash(0x08, data-bytes, length(bytes))
 
 ```
        name                value        length         type
@@ -142,7 +142,7 @@ When storing an actual stream of data, it's content is always represented by a r
 # Commit node
 A commit incorporates a bunch of parent commits, a list of named trees, a message and a unix timestamp. The most important thing is that it does never contain pointers but the hashed values of the trees and parents. When calculating the hash of a node it should be always prefixed (e.g. type) and postfixed (e.g. length) as it is done by e.g. git and recommended by the Sakura hash tree mode to create a strong hash tree and to form a merkle tree. 
 
-Note that depending on the chosen data and stream nodes are not hashed directly and therefore are not part of the merkle tree. This is an explicit design decision to give writers the freedom to distribute data nodes at will to e.g. improve copy-on-write efficiency or e.g. remote delta updates by desired redundancy in different pack files.
+Note that depending on the chosen data and stream nodes are not hashed directly and therefore are not part of the merkle tree. This is an explicit design decision to give writers the freedom to distribute data nodes at will to e.g. improve copy-on-write efficiency or e.g. remote delta updates by desired redundancy in different pack files. sum = hash(0x09, timestamp, message,#parents, hashes, #trees, name|hashes...)
 
 ```
        name                value        length         type
@@ -156,7 +156,11 @@ Note that depending on the chosen data and stream nodes are not hashed directly 
    (name | hash)            *           # * byte    [](UTF8|[32]byte)
 ```
 
-# MH-Tree structure
+
+
+# TBD
+
+# MH-Tree structure?
 The MH-Tree is a very simple modified version of the ext2/3 H(ash)-Tree idea for maintaining millions of entries in a directory quite efficiently without the hassle of a b-tree implementation. It distributes the entries within a directory node over a fixed depth.
 
 # Directory node
@@ -169,8 +173,6 @@ The MH-Tree is a very simple modified version of the ext2/3 H(ash)-Tree idea for
 
 # Key-Tree node
 * the actual variable length key (==name) of a directory entry
-
-# TBD
 
 Index node: z.b. am dateianfang um remote nicht alles laden zu müssen z.b. für Backup Tool. Kann aber auch als Footer benutzt werden 
 Tree, H-Tree, B-Tree, Merkle-Tree, AES-Key
