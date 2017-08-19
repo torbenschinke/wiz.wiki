@@ -162,8 +162,24 @@ Note that depending on the chosen data and stream nodes are not hashed directly 
 ```
 **address = hash(0x09, timestamp, message, #parents, hashes, #trees, name|hashes...)**
 
+#Directory Node
+A directory node is a structured way of representing a logical (user defined) hierarchy. However as this may degenerate easily (e.g. thousands of entries per directory), the internal structure is also a tree structure.
+
+
+#Tree Node
+A tree node contains lookup keys which refer to either stream data or to other tree nodes.
 
 # TBD
+
+entire relational approach???
+name | parent path | attribs
+hallo.txt | / | file
+welt | / | dir
+xy.txt | /welt/ | file
+deep.txt | /welt/v/e/r/y/ | file
+
+select * where parent = /welt/ (pk)
+
 
 # MH-Tree structure?
 The MH-Tree is a very simple modified version of the ext2/3 H(ash)-Tree idea for maintaining millions of entries in a directory quite efficiently without the hassle of a b-tree implementation. It distributes the entries within a directory node over a fixed depth.
