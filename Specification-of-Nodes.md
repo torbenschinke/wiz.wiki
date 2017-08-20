@@ -211,8 +211,8 @@ A simple directory entry node without any meta data.
     directory hash          *           32 byte     [32]byte
 ```
 
-## Directory Node: Entry Node - Overflow node
-An overflow node refers to an offset pointer of another directory node (0x10) and which is not part of the cryptographic chain, because it just optimizes the data access (remember that the logical content for the hash tree is derived by the sorted list of the children). The referenced directory contains only values which are larger than any preceding keys and smaller than any succeeding keys (like in a b-tree). How the tree is actually organized is up-to the writer and the addressed use case.
+## Directory Node: Entry Node - Overflow
+An overflow node refers to an offset pointer of another directory node (0x10) and which is not part of the cryptographic chain, because it just optimizes the data access (remember that the logical content for the hash tree is derived by the sorted list of the children). The referenced directory contains only values which are larger than any preceding keys and smaller than any succeeding keys (like in a b-tree). How the tree is actually organized is up-to the writer and the addressed use case. Because the directory structure is a hash tree itself, an interesting effect is, that not only user defined defined trees can be deduplicated but also the trees from overflows which allows (depending on the writer) to reuse even large parts of a changed "linear sorted list" from a single directory, containing potentionally millions of entries.
 
 ```
        name                value        length         type
