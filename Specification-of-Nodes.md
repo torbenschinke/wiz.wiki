@@ -34,8 +34,11 @@ The wiz repository (as defined by the file) may include different properties. Th
      node type             0x01         1 byte      byte  
      config version        0x00         4 byte      uint32
      hash algorithm        0x*          1 byte      byte
+     pack id                *           4 byte      uint32
 
 ```
+The pack id cannot use the most significant bit, as it already indicates (in an 8bit pointer) if it is a local pointer offset or an external offset, so the maximum id is 2^31 = 2.147.483.648. In such references cases, cross pack pointers cannot be located beyond 4.294.967.296 byte. This allows to use pointers (not related to hash addressed nodes) to address 8 EiB of storage.
+
 
 The hash algorithms are used for merkle trees or similar structures and are defined as follows:
 ```
