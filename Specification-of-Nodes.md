@@ -17,7 +17,7 @@ Marks a container and must be always the first node of a file and should not occ
 ```
 The version indicates which nodes and how they are defined. A node format may be changed in future revisions but should be extended in a backwards compatible manner. If such a thing is not possible (e.g. by adding new kinds of nodes) the number increases.
 
-_Some notes to the version flag: Actually this is the third generation of the wiz format. The first only existed on paper, the second was implemented largely based on the paper based specification but is proprietary. So this is the first which is open source. First thoughts have been done a decade ago._
+_Some notes to the version flag: Actually this is the third generation of the wiz format. The first only existed on paper, the second was implemented largely based on the paper based specification but is proprietary. So this is the first which is now open source. It is not only implemented in a different language but also does a lot of things differently to improve performance, storage usage, reliability and system complexity._
 
 The known sub format identifiers of all known publicly available sub format identifiers. 
 ```
@@ -162,22 +162,61 @@ Note that depending on the chosen data and stream nodes are not hashed directly 
 ```
 **address = hash(0x09, timestamp, message, #parents, hashes, #trees, name|hashes...)**
 
+The defined names are as follows:
+
+```
+_ : 0x5f the default root directory which represents a user navigatable file tree. Used by the archive and backup tool
+r : 0x72 the default root tree for relational data
+```
+
 # Directory Node
-A directory node is a structured way of representing a logical (user defined) hierarchy. However as this may degenerate easily (e.g. thousands of entries per directory), the internal structure can be also an overflow node structure.
+A directory node is a structured way of representing a logical (user defined) hierarchy. However as this may degenerate easily (e.g. thousands of entries per directory), the internal structure can be also an overflow node forming different kind of tree structures, e.g. a b-tree. The only specification which is set, is that the keys or overflow nodes are sorted ascending. Keys have to be unique.
 
 ```
        name                value        length         type
 ---------------------|---------------|-----------|----------------
-     node type             0x0?         1 byte      byte  
+     node type             0x10         1 byte      byte  
     children hash           *           32 byte     [32]byte
-     # children             *           1-10byte    uvarint
-      pointers              *          # * 8byte    []int64
+     # entries              *           1-10byte    uvarint
+      entries               *            *byte      []directory entry
 
 ```
-children hash = hash(sort(key))
+children hash = hash(sort(key)|entry-hash|...)
 
-# Overflow Node
-A tree node contains lookup keys which refer to either stream data or to other tree nodes.
+The directory entries are defined as follows:
+
+## Entry Node - File
+A simple flat file entry node without any meta data.
+
+```
+       name                value        length         type
+---------------------|---------------|-----------|----------------
+     entry type            0x00         1 byte      byte  
+        key                 *           * byte      []byte
+     stream hash            *           32 byte     [32]byte
+```
+
+## Entry Node - Directory
+A simple directory entry node without any meta data.
+
+```
+       name                value        length         type
+---------------------|---------------|-----------|----------------
+     entry type            0x01         1 byte      byte  
+        key                 *           * byte      []byte
+    directory hash          *           32 byte     [32]byte
+```
+
+## Entry Node - Overflow node
+An overflow node refers to an offset pointer of another directory node (0x10) and which is not part of the cryptographic chain, because it just optimizes the data access (remember that the logical content for the hash tree is derived by the sorted list of the children). The referenced directory contains only values which are larger than any preceding keys and smaller than any succeeding keys (like in a b-tree). How the tree is actually organized is up-to the writer and the addressed use case.
+
+```
+       name                value        length         type
+---------------------|---------------|-----------|----------------
+     entry type            0x02         1 byte      byte  
+ directory pointer          *           8 byte      int64
+```
+
 
 # TBD
 
