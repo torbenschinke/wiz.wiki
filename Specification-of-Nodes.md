@@ -181,7 +181,7 @@ A directory node is a structured way of representing a logical (user defined) hi
       entries               *            *byte      []directory entry
 
 ```
-**children hash = hash(sort(key)|entry-hash|...)**  
+**children hash = hash(sort(key)|entire entry-node|...)**  whereas only payload entry nodes and not overflow nodes are considered 
 **address = hash(0x10, children-hash, #entries)**
 
 The directory entries are defined as follows:
