@@ -185,7 +185,7 @@ children hash = hash(sort(key)|entry-hash|...)
 
 The directory entries are defined as follows:
 
-## Entry Node - File
+## Directory Node: Entry Node - File
 A simple flat file entry node without any meta data.
 
 ```
@@ -196,7 +196,7 @@ A simple flat file entry node without any meta data.
      stream hash            *           32 byte     [32]byte
 ```
 
-## Entry Node - Directory
+## Directory Node: Entry Node - Directory
 A simple directory entry node without any meta data.
 
 ```
@@ -207,7 +207,7 @@ A simple directory entry node without any meta data.
     directory hash          *           32 byte     [32]byte
 ```
 
-## Entry Node - Overflow node
+## Directory Node: Entry Node - Overflow node
 An overflow node refers to an offset pointer of another directory node (0x10) and which is not part of the cryptographic chain, because it just optimizes the data access (remember that the logical content for the hash tree is derived by the sorted list of the children). The referenced directory contains only values which are larger than any preceding keys and smaller than any succeeding keys (like in a b-tree). How the tree is actually organized is up-to the writer and the addressed use case.
 
 ```
