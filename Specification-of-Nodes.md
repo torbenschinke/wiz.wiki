@@ -192,6 +192,7 @@ A simple flat file entry node without any meta data.
        name                value        length         type
 ---------------------|---------------|-----------|----------------
      entry type            0x00         1 byte      byte  
+    # key bytes             *          1-10 byte    varuint
         key                 *           * byte      []byte
      stream hash            *           32 byte     [32]byte
 ```
@@ -203,6 +204,7 @@ A simple directory entry node without any meta data.
        name                value        length         type
 ---------------------|---------------|-----------|----------------
      entry type            0x01         1 byte      byte  
+    # key bytes             *          1-10 byte    varuint
         key                 *           * byte      []byte
     directory hash          *           32 byte     [32]byte
 ```
