@@ -224,8 +224,38 @@ An overflow node refers to an offset pointer of another directory node (0x10) an
  directory pointer          *           8 byte      int64
 ```
 
-# HIS Node
-The hash-index-super-node is located either in the first 8192 byte or is the last node in a file (succeeded by a reverse node 0x04). It's location varies due to the use case, e.g. an archive file which can only be created by writing to a stream without the possibility of random access would not be possible otherwise. However locations where seeking is impossible or very expensive, may need the node in the first few bytes, e.g. when accessing a file from an online service, where the file can just be read from the beginning to the end.
+# HIS-Node
+The hash-index-super-node is located either in the third node (after the header 0x00 and config 0x01) or is the second last node in a file, followed by the according reverse node 0x04. It's location varies due to the use case, e.g. an archive file which can only be created by writing to a stream without the possibility of random access would not be possible otherwise. However accessing the file where seeking is impossible or very expensive, may need the node in the first few bytes, e.g. when accessing a file from an online service, where the file can just be read from the beginning to the end. The super node points to a node within this or another file, as possible for pointers in general. The tree needs not to be signed, it is just used to optimize the access speed. Actually the entire storage concept could work without the hash index.
+
+```
+       name                value        length         type
+---------------------|---------------|-----------|----------------
+     node type             0x11         1 byte      byte  
+      pointer               *           8 byte      int64
+```
+
+# HT-Node
+A hash-tree-node can be located anywhere, however for better locality the writer is encouraged to put these nodes together, so that it can be read with a single page read. The HT-Node contains a list like the directory node (0x10) but does not need the third root node, because it's content need not to be signed. 
+
+```
+       name                value        length         type
+---------------------|---------------|-----------|----------------
+     node type             0x12         1 byte      byte  
+     # entries              *           1-10byte    uvarint
+      entries               *            *byte      []mixed array of HO- or HT-Node
+```
+
+# HO-Node
+A simple hash-offset node contains the hash value and it's pointer location. It has a fixed size of 41 byte.
+
+```
+       name                value        length         type
+---------------------|---------------|-----------|----------------
+     entry type            0x13         1 byte      byte  
+      node hash             *           32 byte     [32]byte
+      pointer               *           8 byte      int64
+     
+```
 
 # TBD
 
