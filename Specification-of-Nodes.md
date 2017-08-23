@@ -196,7 +196,7 @@ A simple flat file entry node without any meta data.
 ```
        name                value        length         type
 ---------------------|---------------|-----------|----------------
-     entry type            0x00         1 byte      byte  
+     entry type            0x11         1 byte      byte  
     # key bytes             *          1-10 byte    varuint
         key                 *           * byte      []byte
      stream hash            *           32 byte     [32]byte
@@ -208,7 +208,7 @@ A simple directory entry node without any meta data.
 ```
        name                value        length         type
 ---------------------|---------------|-----------|----------------
-     entry type            0x01         1 byte      byte  
+     entry type            0x12         1 byte      byte  
     # key bytes             *          1-10 byte    varuint
         key                 *           * byte      []byte
     directory hash          *           32 byte     [32]byte
@@ -220,7 +220,7 @@ An overflow node refers to an offset pointer of another directory node (0x10) an
 ```
        name                value        length         type
 ---------------------|---------------|-----------|----------------
-     entry type            0x02         1 byte      byte  
+     entry type            0x13         1 byte      byte  
  directory pointer          *           8 byte      int64
 ```
 
@@ -230,7 +230,7 @@ The hash-index-super-node is located either in the third node (after the header 
 ```
        name                value        length         type
 ---------------------|---------------|-----------|----------------
-     node type             0x11         1 byte      byte  
+     node type             0x14         1 byte      byte  
       pointer               *           8 byte      int64
 ```
 
@@ -240,7 +240,7 @@ A hash-tree-node can be located anywhere, however for better locality the writer
 ```
        name                value        length         type
 ---------------------|---------------|-----------|----------------
-     node type             0x12         1 byte      byte  
+     node type             0x15         1 byte      byte  
      # entries              *           1-10byte    uvarint
       entries               *            *byte      []mixed array of HO- or HT-Node
 ```
@@ -251,7 +251,7 @@ A simple hash-offset node contains the hash value and it's pointer location. It 
 ```
        name                value        length         type
 ---------------------|---------------|-----------|----------------
-     entry type            0x13         1 byte      byte  
+     entry type            0x16         1 byte      byte  
       node hash             *           32 byte     [32]byte
       pointer               *           8 byte      int64
      
