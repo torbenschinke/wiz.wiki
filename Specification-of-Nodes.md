@@ -215,7 +215,7 @@ A simple directory entry node without any meta data.
 ```
 
 ## Directory Node: Entry Node - Overflow
-An overflow node refers to an offset pointer of another directory node (0x10) and which is not part of the cryptographic chain, because it just optimizes the data access (remember that the logical content for the hash tree is derived by the sorted list of the children). The referenced directory contains only values which are larger than any preceding keys and smaller than any succeeding keys (like in a b-tree). How the tree is actually organized is up-to the writer and the addressed use case. Because the directory structure is a hash tree itself, an interesting effect is, that not only user defined defined trees can be deduplicated but also the trees from overflows which allows (depending on the writer) to reuse even large parts of a changed "linear sorted list" from a single directory, containing potentionally millions of entries.
+An overflow node refers to an offset pointer of another directory node (0x10) and which is not part of the cryptographic chain, because it just optimizes the data access (remember that the logical content for the hash tree is derived by the sorted list of the children). The referenced directory contains only values which are larger than any preceding keys and smaller than any succeeding keys (like in a b-tree). How the tree is actually organized is up-to the writer and the addressed use case. Because the directory structure is a hash tree itself, an interesting effect is, that not only user defined defined trees can be deduplicated (still, overflow directory nodes are not directly part of the parent hash tree) but also the trees from overflows which allows (depending on the writer) to reuse even large parts of a changed "linear sorted list" from a single directory, containing potentionally millions of entries.
 
 ```
        name                value        length         type
@@ -224,6 +224,8 @@ An overflow node refers to an offset pointer of another directory node (0x10) an
  directory pointer          *           8 byte      int64
 ```
 
+# HIS Node
+The hash-index-super-node is located either in the first 8192 byte or is the last node in a file (succeeded by a reverse node 0x04). It's location varies due to the use case, e.g. an archive file which can only be created by writing to a stream without the possibility of random access would not be possible otherwise. However locations where seeking is impossible or very expensive, may need the node in the first few bytes, e.g. when accessing a file from an online service, where the file can just be read from the beginning to the end.
 
 # TBD
 
