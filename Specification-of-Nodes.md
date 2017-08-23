@@ -234,7 +234,7 @@ The hash-index-super-node is located either in the third node (after the header 
       pointer               *           8 byte      int64
 ```
 
-# HT-Node
+## HT-Node
 A hash-tree-node can be located anywhere, however for better locality the writer is encouraged to put these nodes together, so that it can be read with a single page read. The HT-Node contains a list like the directory node (0x10) but does not need the third root node, because it's content need not to be signed. The writer can design to create a b-tree like structure to search and insert trees. When appending nodes, the tree will likely be balanced. The writer may decide to overwrite existing nodes but may also just append the new ones to lower the risk of data corruption. A better approach could be to keep the index in a separate file to improve data locality and and avoid corrupting files containing important user data.
 
 ```
@@ -245,7 +245,7 @@ A hash-tree-node can be located anywhere, however for better locality the writer
       entries               *            *byte      []mixed array of HO- or HT-Node
 ```
 
-# HO-Node
+## HO-Node
 A simple hash-offset node contains the hash value and it's pointer location. It has a fixed size of 41 byte.
 
 ```
