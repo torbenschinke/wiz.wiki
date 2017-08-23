@@ -235,7 +235,7 @@ The hash-index-super-node is located either in the third node (after the header 
 ```
 
 # HT-Node
-A hash-tree-node can be located anywhere, however for better locality the writer is encouraged to put these nodes together, so that it can be read with a single page read. The HT-Node contains a list like the directory node (0x10) but does not need the third root node, because it's content need not to be signed. 
+A hash-tree-node can be located anywhere, however for better locality the writer is encouraged to put these nodes together, so that it can be read with a single page read. The HT-Node contains a list like the directory node (0x10) but does not need the third root node, because it's content need not to be signed. The writer can design to create a b-tree like structure to search and insert trees. When appending nodes, the tree will likely be balanced. The writer may decide to overwrite existing nodes but may also just append the new ones to lower the risk of data corruption. A better approach could be to keep the index in a separate file to improve data locality and and avoid corrupting files containing important user data.
 
 ```
        name                value        length         type
@@ -257,38 +257,4 @@ A simple hash-offset node contains the hash value and it's pointer location. It 
      
 ```
 
-# TBD
-
-entire relational approach???
-name | parent path | attribs
-hallo.txt | / | file
-welt | / | dir
-xy.txt | /welt/ | file
-deep.txt | /welt/v/e/r/y/ | file
-
-select * where parent = /welt/ (pk)
-
-
-# MH-Tree structure?
-The MH-Tree is a very simple modified version of the ext2/3 H(ash)-Tree idea for maintaining millions of entries in a directory quite efficiently without the hassle of a b-tree implementation. It distributes the entries within a directory node over a fixed depth.
-
-# Directory node
-
-
-# Hash-Tree node
-* 32 bit hash of the filename
-* 1 byte: 256 branches, each pointing to a Key-Tree node
-* if 1 level reaches limit, a rebalancing is needed -> nothing we want -> can we insert also the nested level?
-
-# Key-Tree node
-* the actual variable length key (==name) of a directory entry
-
-Index node: z.b. am dateianfang um remote nicht alles laden zu müssen z.b. für Backup Tool. Kann aber auch als Footer benutzt werden 
-Tree, H-Tree, B-Tree, Merkle-Tree, AES-Key
-
-# Design questions
-Do we really need the type AND compression byte? Most nodes/objects never needs a compression. We could simply enumerate data nodes with each compression type (e.g. x = data + none, y = data + gzip, z = data + lzma ...
-
-Is it a node or an object?  
-
-64 bit Pointer structure? signed bit is set => a pointer referring to a different file => 4 byte addressing a file + 4 byte addressing the offset => enough files but offset limited to max 4GiB. Sounds feasible. Have everything in a single file allows 63bit offsets and addresses up to 8 PiB. Using the extra files addressing 16 EiB would be possible. Does not look like we need 128bit pointers in the next few years.
+AES Master Key Node, padded start block beyond configuration or in configuration??
