@@ -235,7 +235,7 @@ The hash-index-super-node is located either in the third node (after the header 
 ```
 
 ## HT-Node
-A hash-tree-node can be located anywhere, however for better locality the writer is encouraged to put these nodes together, so that it can be read with a single page read. The HT-Node contains a list like the directory node (0x10) but does not need the third root node, because it's content need not to be signed. The writer can design to create a b-tree like structure to search and insert trees. When appending nodes, the tree will likely be balanced. The writer may decide to overwrite existing nodes but may also just append the new ones to lower the risk of data corruption. A better approach could be to keep the index in a separate file to improve data locality and and avoid corrupting files containing important user data.
+A hash-tree-node can be located anywhere, however for better locality the writer is encouraged to put these nodes together, so that it can be read with a single page read. The HT-Node contains a list like the directory node (0x10) but does not need the third root node, because it's content need not to be signed. The writer can design to create a b-tree like structure to search and insert trees (the entries are always sorted by hash ascending). When appending nodes, the tree will likely be balanced. The writer may decide to overwrite existing nodes but may also just append the new ones to lower the risk of data corruption. A better approach could be to keep the index in a separate file to improve data locality and and avoid corrupting files containing important user data.
 
 ```
        name                value        length         type
@@ -252,6 +252,19 @@ A simple hash-offset node contains the hash value and it's pointer location. It 
        name                value        length         type
 ---------------------|---------------|-----------|----------------
      entry type            0x16         1 byte      byte  
+      node hash             *           32 byte     [32]byte
+      pointer               *           8 byte      int64
+     
+```
+
+# CR-Node
+The content root node contains information which commits are the latest, regarding branches and tags. These are structured just a in hierarchical way. You can form a tag hierarchy just like folders, e.g. tags/v1 but you can create any structure like backup/2017-08-26 13:45 which fits your domain best.
+
+```
+       name                value        length         type
+---------------------|---------------|-----------|----------------
+     entry type            0x17         1 byte      byte  
+     # entries              *           1-10byte    uvarint
       node hash             *           32 byte     [32]byte
       pointer               *           8 byte      int64
      
