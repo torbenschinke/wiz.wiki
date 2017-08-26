@@ -258,16 +258,26 @@ A simple hash-offset node contains the hash value and it's pointer location. It 
 ```
 
 # CR-Node
-The content root node contains information which commits are the latest, regarding branches and tags. These are structured just a in hierarchical way. You can form a tag hierarchy just like folders, e.g. tags/v1 but you can create any structure like backup/2017-08-26 13:45 which fits your domain best.
+The content root node contains information which commits are the latest, regarding branches and tags. These are structured in hierarchical way. You can form a tag hierarchy just like folders, e.g. tags/v1 but you can create any structure like backup/2017-08-26 13:45 which fits your domain best. To save space, branches do not have a prefix like "branch/master", it is just "master". Entries are ordered ascending regarding their keys and can be interleaved with other CR-Nodes like in a b-tree. This allows the writer to optimize access times for the most important branches e.g. "master" and export uncommon parts like tags into overflowing CR-Nodes. This hierarchy is not signed and not part of the hash tree. It has to be the second last entry in the last added pack file of a pack set, followed by a reverse node (0x04). To improve data consistency a writer may decide to generally only add new data into a new file of the pack set, so that data is only written once and never overwritten. Losing the lastly added pack file will therefore always guarantee a valid pack set. When rewriting everything in a single pack file, the writer can also decide to append new CR-Roots to improve reliability. A truncated pack needs to be parsed from the beginning. The last valid parseable root node is then the required one.
 
 ```
        name                value        length         type
 ---------------------|---------------|-----------|----------------
      entry type            0x17         1 byte      byte  
      # entries              *           1-10byte    uvarint
-      node hash             *           32 byte     [32]byte
-      pointer               *           8 byte      int64
+      entries               *           * byte     []mixed array of CR- or CL-Node
      
+```
+
+## CL-Node
+The content leaf node describes the name or key of a commit and it's hash.
+
+```
+       name                value        length         type
+---------------------|---------------|-----------|----------------
+     entry type            0x18         1 byte      byte  
+    # key length            *           1-10byte    uvarint
+     commit hash            *           32 byte     [32]byte
 ```
 
 AES Master Key Node, padded start block beyond configuration or in configuration??
