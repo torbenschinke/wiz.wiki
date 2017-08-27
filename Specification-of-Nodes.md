@@ -13,6 +13,7 @@ Marks a container and must be always the first node of a file and should not occ
      magic             [77 69 7a 63]    4 byte      [4]byte
      sub format magic    [* * * *]      4 byte      [4]byte
      version               0x03         4 byte      uint32
+     encryption             *           1 byte      byte
 
 ```
 The version indicates which nodes and how they are defined. A node format may be changed in future revisions but should be extended in a backwards compatible manner. If such a thing is not possible (e.g. by adding new kinds of nodes) the number increases.
@@ -25,6 +26,14 @@ wiza : the standard archive format of the command line tool
 wizb : the format of the backup tool
 ```
 
+The encryption formats are defined as follows:
+
+```
+0x00 : no encryption, all nodes are written as they are, just in plain text
+0x01 : AES-256 CTR mode
+```
+See the encryption chapter for the detailed specification of each encryption mode.
+
 # Configuration node
 The wiz repository (as defined by the file) may include different properties. These properties are important to open the repository properly, e.g. picking the correct hash algorithm. This node must always be the second after the header.
 
@@ -35,7 +44,9 @@ The wiz repository (as defined by the file) may include different properties. Th
      config version        0x00         4 byte      uint32
      hash algorithm        0x*          1 byte      byte
      pack id                *           4 byte      uint32
-
+    length of key           *           1 byte      byte (e.g. for AES-256 this is 32)
+    encryption key          *           # bytes     []byte
+      
 ```
 The pack id cannot use the most significant bit, as it already indicates (in an 8bit pointer) if it is a local pointer offset or an external offset, so the maximum id is 2^31 = 2.147.483.648. In such references cases, cross pack pointers cannot be located beyond 4.294.967.296 byte. This allows to use pointers (not related to hash addressed nodes) to address 8 EiB (2^31*2^32) of storage.
 
@@ -215,7 +226,7 @@ A simple directory entry node without any meta data.
 ```
 
 ## Directory Node: Entry Node - Overflow
-An overflow node refers to an offset pointer of another directory node (0x10) and which is not part of the cryptographic chain, because it just optimizes the data access (remember that the logical content for the hash tree is derived by the sorted list of the children). The referenced directory contains only values which are larger than any preceding keys and smaller than any succeeding keys (like in a b-tree). How the tree is actually organized is up-to the writer and the addressed use case. Because the directory structure is a hash tree itself, an interesting effect is, that not only user defined defined trees can be deduplicated (still, overflow directory nodes are not directly part of the parent hash tree) but also the trees from overflows which allows (depending on the writer) to reuse even large parts of a changed "linear sorted list" from a single directory, containing potentionally millions of entries.
+An overflow node refers to an offset pointer of another directory node (0x10) and which is not part of the cryptographic chain, because it just optimizes the data access (remember that the logical content for the hash tree is derived by the sorted list of the children). The referenced directory contains only values which are larger than any preceding keys and smaller than any succeeding keys (like in a b-tree). How the tree is actually organized is up-to the writer and the addressed use case. Because the referenced directory structure is a hash tree itself, an interesting effect is, that not only user defined defined trees can be deduplicated (still, overflow directory nodes are not directly part of the parent hash tree) but also the trees from overflows which allows (depending on the writer) to reuse even large parts of a changed "linear sorted list" from a single directory, containing potentionally millions of entries.
 
 ```
        name                value        length         type
@@ -280,4 +291,13 @@ The content leaf node describes the name or key of a commit and it's hash.
      commit hash            *           32 byte     [32]byte
 ```
 
-AES Master Key Node, padded start block beyond configuration or in configuration??
+# Encryption
+This chapter describes the encryption modes in detail. In general we do not need to use authenticated encryption because we already have an entire hash tree starting at a certain commit node (0x09), over directory nodes (0x10) pointing to either other directory nodes or file nodes which in turn references the stored stream data (e.g. 0x08). If required one can even store the contents of a stream in an independent hash tree (see merkle data node 0x06). Because of this design, an attacker may tamper the data, however this can be verified by the reader due to the hash tree nature. Tampering things which are not part the hash tree results in a recoverable corruption (e.g. when attacking a HT-Node)
+
+## 0x01: AES-256 CTR
+The CTR encryption mode is actually quite simple to handle. The AES block size is 16 byte, even for AES-256 which only means having a key which is 256 bit long. The IV must be as large as the block size, so 16 byte. Note that variants with a 256 bit block are not AES, but a form of RIJNDAEL in general. Important for CTR is that the IV just needs to be a nonce which is neither random nor secure. So the IV/nonce is defined to contain an incrementing 6 bytes unsigned number to identify the block (allowing 2^48 blocks which is enough to encrypt a file into the Exabyte range) and another 6 bytes as a re-write counter (probably exceeding a drives live). The remaining 4 bytes are assigned to the pack file nummer itself. This guarantees that no block of any pack file within a pack set ever gets the same IV, so we can guarantee the nonce requirement.
+
+```
+IV (16 byte) = <4 byte pack file id> | <6 byte write counter> | <6 byte block id>
+```
+To allow changing a password without a full rewrite of the encrypted data, a special treatment of the header (0x00) and config node (0x01) are required. The header node is never encrypted, so that a tool can always detect the (encrypted) format properly. However the config node (0x01) is always encrypted with the key which is derived from bcrypt value of the users secret password. The encrypted config node is always located at the block offset 2048 and contains the randomly generated key for all following blocks. The next node is located at block offset 4096 and encrypted with the key from the config node. Note that a blocks data can only contain 4080 bytes (16*255) with the prefixed nonce of 16 byte to get the fixed block size of 4096 bytes.
