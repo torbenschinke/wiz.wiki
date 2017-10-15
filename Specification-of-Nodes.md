@@ -1,7 +1,7 @@
 Basically wiz is just a specification of different nodes. In general a node should be kept so small, that the executing environment can process nodes in memory entirely (take also compression into account, especially after decompression), however it is up to the writer to decide which is best in the intended use case.
 
 # Nodes in general
-A node always starts with a byte identifier and is usually followed by a varuint so that it has usually a 2 byte overhead (the type and the length referring to 0-127 byte payload) which increases dynamically as the payload size increases. Overhead also depends on the used compression algorithm, if a node supports that at all. The payload of a node should not exceed something reasonable, e.g. ZFS uses 128KiB but you may even go into the range of MiB to increase efficiency. The UTF8 type is always prefixed with a varuint length to increase efficiency for short strings but allowing also more than the typical 64k bytes.
+A node always starts with a byte identifier and is usually followed by a varuint so that it has usually a 2 byte overhead (the type and the length referring to 0-127 byte payload) which increases dynamically as the payload size increases. Overhead also depends on the used compression algorithm, if a node supports that at all. The payload of a node should not exceed something reasonable, e.g. ZFS uses 128KiB but you may even go into the range of MiB to increase efficiency. The UTF8 type is always prefixed with a varuint length to increase efficiency for short strings but allowing also more than the typical 64k bytes. All numbers are treated as little endian to match todays systems (x86, most ARMs).
 
 
 # Header node
